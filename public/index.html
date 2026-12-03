@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pé de Ita — Catálogo Botânico</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Pé de Ita — início">
+      <span class="brand-mark">Pé<span>de Ita</span></span>
+    </a>
+    <nav class="nav-links" aria-label="Navegação principal">
+      <a class="active" href="#catalogo">Catálogo</a>
+      <a href="#sobre">Como ler</a>
+      <button class="nav-action" id="openCurationButton" type="button">Curadoria</button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="catalogo">
+      <div class="hero-copy">
+        <p class="eyebrow">Caderno de campo · Brasil</p>
+        <h1>Urucum, copaíba.<br>Sem milagre.</h1>
+        <p>No caderno: urucum, unha-de-gato e copaíba. Relatos com fonte; referências à vista. Promessa de cura, não.</p>
+        <a class="hero-link" href="#especies">Explorar espécies <span aria-hidden="true">↘</span></a>
+      </div>
+      <figure class="hero-image">
+        <img src="https://images.unsplash.com/photo-1497250681960-ef046c08a56e?auto=format&fit=crop&w=1400&q=85" alt="Folhagem tropical iluminada pela luz natural">
+        <figcaption><span>Imagem de referência</span><span>Folhagem tropical</span></figcaption>
+      </figure>
+    </section>
+
+    <section class="content" id="especies">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Caderno aberto · consulta por nome ou família</p>
+          <h2>Uma espécie por vez</h2>
+        </div>
+        <button class="outline-button" id="newPlantButton" type="button">+ Nova espécie</button>
+      </div>
+      <div class="catalog-tools">
+        <div class="search-controls">
+          <div class="search-wrap">
+            <label for="searchInput" class="sr-only">Buscar planta</label>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4 4"></path></svg>
+            <input id="searchInput" type="search" placeholder="Nome, artigo ou relato">
+            <button id="searchButton" type="button">Buscar</button>
+          </div>
+          <label class="sr-only" for="searchCategory">Filtrar por tipo de fonte</label>
+          <select id="searchCategory">
+            <option value="">Todas as fontes</option>
+            <option value="botanica">Taxonomia</option>
+            <option value="literatura">Literatura científica</option>
+            <option value="tradicional">Conhecimento tradicional</option>
+          </select>
+        </div>
+        <p class="catalog-note">Tente “Rubiaceae” ou “chá do caule”. A busca respeita o tipo de fonte escolhido.</p>
+      </div>
+      <div class="status-row">
+        <span id="resultCount">Carregando espécies...</span>
+        <span class="db-status" id="dbStatus"><span></span> Verificando banco</span>
+      </div>
+      <div class="plant-grid" id="plantGrid" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="sobre">
+    <p class="eyebrow">Como ler as fichas</p>
+    <p>Uma referência científica não vira relato comunitário; um relato não vira recomendação. Antes de aparecer, cada contribuição precisa de consentimento e revisão.</p>
+    <span class="footer-mark">Pé de Ita · latim não basta</span>
+  </footer>
+
+  <dialog id="plantDialog">
+    <div class="dialog-shell">
+      <button class="dialog-close" data-close="plantDialog" type="button" aria-label="Fechar">×</button>
+      <div id="plantDetail"></div>
+    </div>
+  </dialog>
+
+  <dialog id="newPlantDialog">
+    <form class="dialog-shell form-shell" id="newPlantForm">
+      <button class="dialog-close" data-close="newPlantDialog" type="button" aria-label="Fechar">×</button>
+      <p class="eyebrow">Novo registro</p>
+      <h2>Cadastrar espécie</h2>
+      <label>Nome científico
+        <input name="scientificName" required placeholder="Ex.: Theobroma cacao">
+      </label>
+      <label>Nomes populares
+        <input name="commonNames" required placeholder="Cacau, cacauiro">
+      </label>
+      <label>Família
+        <input name="family" required placeholder="Malvaceae">
+      </label>
+      <p class="form-error" id="plantFormError"></p>
+      <button class="primary-button" type="submit">Cadastrar espécie</button>
+    </form>
+  </dialog>
+
+  <dialog id="contributionDialog">
+    <form class="dialog-shell form-shell" id="contributionForm">
+      <button class="dialog-close" data-close="contributionDialog" type="button" aria-label="Fechar">×</button>
+      <p class="eyebrow">Conhecimento tradicional</p>
+      <h2>Adicionar relato de uso</h2>
+      <input type="hidden" name="plantId">
+      <label>Título
+        <input name="title" required placeholder="Ex.: Chá das folhas">
+      </label>
+      <label>Comunidade ou fonte
+        <input name="community" required placeholder="Nome da comunidade">
+      </label>
+      <label>Relato
+        <textarea name="report" required rows="4" placeholder="Descreva o uso tradicional"></textarea>
+      </label>
+      <label>Modo de preparo
+        <textarea name="preparation" rows="3" placeholder="Descreva o preparo"></textarea>
+      </label>
+      <label class="check-label"><input name="consent" type="checkbox" value="true" required> Autorizo o registro deste relato para análise e possível publicação no catálogo.</label>
+      <label class="check-label"><input name="attributionPublic" type="checkbox" value="true"> Autorizo que a origem informada apareça publicamente.</label>
+      <div class="disclaimer">Informação para fins de registro cultural e informativo; não constitui orientação médica. Procure profissional de saúde qualificado.</div>
+      <p class="form-error" id="contributionFormError"></p>
+      <button class="primary-button" type="submit">Enviar para validação</button>
+    </form>
+  </dialog>
+
+  <dialog id="curationDialog">
+    <section class="dialog-shell">
+      <button class="dialog-close" data-close="curationDialog" type="button" aria-label="Fechar">×</button>
+      <p class="eyebrow">Acesso de curador</p>
+      <h2>Fila de relatos</h2>
+      <form class="form-shell" id="curatorAccessForm">
+        <label>Token de curadoria
+          <input name="token" type="password" autocomplete="current-password" required>
+        </label>
+        <button class="primary-button" type="submit">Abrir fila</button>
+      </form>
+      <p class="form-error" id="curationMessage" role="status"></p>
+      <div class="pending-list" id="pendingList" aria-live="polite"></div>
+    </section>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>

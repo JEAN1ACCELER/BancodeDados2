@@ -1,0 +1,95 @@
+[
+  {
+    "_id": "plant-001",
+    "slug": "bixa-orellana",
+    "scientificName": "Bixa orellana",
+    "family": "Bixaceae",
+    "commonNames": [
+      "Urucum",
+      "Achiote"
+    ],
+    "uses": [
+      {
+        "title": "Proteção solar",
+        "description": "Extrato demonstrado em estudos como fotoprotetor parcial.",
+        "source": "Literatura científica"
+      }
+    ],
+    "literature": [
+      {
+        "title": "Usos farmacológicos de Bixa orellana",
+        "description": "Revisão sobre antioxidantes e carotenoides.",
+        "year": 2022
+      }
+    ],
+    "traditionalContributions": [
+      {
+        "_id": "contrib-001",
+        "title": "Tintura para a pele",
+        "report": "Preparação utilizada em pintura corporal e cuidados de pele.",
+        "community": "Comunidade Krahô",
+        "preparation": "Sementes maceradas em óleo vegetal.",
+        "status": "Validado"
+      }
+    ]
+  },
+  {
+    "_id": "plant-002",
+    "slug": "unha-de-gato",
+    "scientificName": "Uncaria tomentosa",
+    "family": "Rubiaceae",
+    "commonNames": [
+      "Unha-de-gato",
+      "Uña de gato"
+    ],
+    "uses": [
+      {
+        "title": "Sistema imunológico",
+        "description": "Estudos investigam compostos oxindólicos e atividade anti-inflamatória.",
+        "source": "Literatura científica"
+      }
+    ],
+    "literature": [
+      {
+        "title": "Oxindole alkaloids of Uncaria tomentosa",
+        "description": "Pesquisa sobre composição química.",
+        "year": 2020
+      }
+    ],
+    "traditionalContributions": [
+      {
+        "_id": "contrib-002",
+        "title": "Chá do caule",
+        "report": "Relato tradicional de uso em infusões.",
+        "community": "Comunidade amazônica",
+        "preparation": "Infusão das cascas.",
+        "status": "Pendente"
+      }
+    ]
+  },
+  {
+    "_id": "plant-003",
+    "slug": "copaifera-langsdorffii",
+    "scientificName": "Copaifera langsdorffii",
+    "family": "Fabaceae",
+    "commonNames": [
+      "Copaíba",
+      "Pau-d'óleo"
+    ],
+    "uses": [
+      {
+        "title": "Inflamação tópica",
+        "description": "Óleo-resina estudado por propriedades antimicrobianas e cicatrizantes.",
+        "source": "Literatura científica"
+      }
+    ],
+    "literature": [
+      {
+        "title": "Atividade do óleo de copaíba",
+        "description": "Avaliação de uso tópico em modelos experimentais.",
+        "year": 2021
+      }
+    ],
+    "traditionalContributions": []
+  }
+]
