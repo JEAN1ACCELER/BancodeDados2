@@ -3,146 +3,99 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Pé de Ita — Catálogo Botânico</title>
+  <meta name="theme-color" content="#153f32">
+  <meta name="description" content="Catálogo botânico e acervo de conhecimentos tradicionais da floresta.">
+  <title>Pé de Ita — Saberes da floresta</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Libre+Caslon+Display&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="#" aria-label="Pé de Ita — início">
-      <span class="brand-mark">Pé<span>de Ita</span></span>
+  <header class="site-header">
+    <a class="brand" href="#catalogo" aria-label="Pé de Ita — início">
+      <span class="brand-mark" aria-hidden="true">✳</span>
+      <span><strong>Pé de Ita</strong><small>Saberes da floresta</small></span>
     </a>
-    <nav class="nav-links" aria-label="Navegação principal">
-      <a class="active" href="#catalogo">Catálogo</a>
-      <a href="#sobre">Como ler</a>
-      <button class="nav-action" id="openCurationButton" type="button">Curadoria</button>
+    <form class="global-search" id="globalSearchForm" role="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
+      <label class="sr-only" for="searchInput">Buscar no catálogo</label>
+      <input id="searchInput" type="search" placeholder="Buscar espécie, uso, princípio ativo ou relato...">
+      <button id="searchButton" type="submit">Buscar</button>
+    </form>
+    <nav class="header-actions" aria-label="Navegação principal">
+      <a class="collection-button" href="#catalogo">Catálogo</a>
+      <a class="collection-button" href="#sobre">Sobre o acervo</a>
+      <button class="profile-select" id="openCurationButton" type="button">Curadoria</button>
     </nav>
+    <button class="mobile-menu" id="mobileMenuButton" type="button" aria-label="Abrir menu" aria-expanded="false">☰</button>
   </header>
+  <div class="mobile-panel" id="mobilePanel">
+    <form class="global-search" id="mobileSearchForm" role="search">
+      <label class="sr-only" for="mobileSearchInput">Buscar no catálogo</label>
+      <input id="mobileSearchInput" type="search" placeholder="Buscar no acervo...">
+      <button type="submit">Buscar</button>
+    </form>
+    <a href="#catalogo">Catálogo botânico</a>
+    <a href="#sobre">Sobre o acervo</a>
+    <button id="mobileCurationButton" type="button">Painel de curadoria</button>
+  </div>
 
   <main>
     <section class="hero" id="catalogo">
-      <div class="hero-copy">
-        <p class="eyebrow">Caderno de campo · Brasil</p>
-        <h1>Urucum, copaíba.<br>Sem milagre.</h1>
-        <p>No caderno: urucum, unha-de-gato e copaíba. Relatos com fonte; referências à vista. Promessa de cura, não.</p>
-        <a class="hero-link" href="#especies">Explorar espécies <span aria-hidden="true">↘</span></a>
+      <div class="breadcrumb">Catálogo botânico <span aria-hidden="true">›</span> Espécies da floresta</div>
+      <div class="hero-layout">
+        <div class="plant-visual" aria-hidden="true">
+          <div class="botanical-art">
+            <span class="sun-disc"></span>
+            <svg viewBox="0 0 340 370" role="img" aria-label="Ilustração botânica de folhas e sementes">
+              <path class="stem" d="M168 370c1-84 9-169 28-260M178 286c-35-43-65-78-100-111M185 235c43-28 74-54 96-87M191 184c-30-28-51-56-67-89M198 139c29-22 53-47 67-74"/>
+              <g class="leaves"><path d="M82 179C22 174 19 124 29 82c40 11 75 36 53 97Z"/><path d="M117 218c-61 7-80-40-82-82 42 1 84 17 82 82Z"/><path d="M129 105C81 81 91 35 112 4c32 23 55 55 17 101Z"/><path d="M194 184c-41-34-22-77 6-103 28 28 42 64-6 103Z"/><path d="M229 197c22-56 71-55 110-40-19 39-51 69-110 40Z"/><path d="M261 114c-3-56 41-73 82-72-3 41-22 79-82 72Z"/><path d="M196 141c-25-48 7-81 43-97 17 36 19 76-43 97Z"/><path d="M177 289c-41-33-24-77 3-104 29 27 45 62-3 104Z"/></g>
+              <g class="seeds"><ellipse cx="158" cy="326" rx="18" ry="26" transform="rotate(-18 158 326)"/><ellipse cx="199" cy="332" rx="19" ry="27" transform="rotate(20 199 332)"/><path d="M149 307c8 7 15 12 26 14M189 313c5 10 14 16 24 19"/></g>
+            </svg>
+            <span class="plate-number">Lâmina botânica · acervo vivo</span>
+          </div>
+        </div>
+        <div class="species-intro">
+          <span class="eyebrow">HERBÁRIO PÉ DE ITA · BRASIL</span>
+          <h1>Um acervo vivo<br>da floresta</h1>
+          <h2>Plantas, território e memória</h2>
+          <p>Conheça espécies amazônicas pelas lentes da ciência e pelos saberes de quem vive com a floresta. Cada registro preserva sua origem e seu contexto.</p>
+          <div class="meta-row"><span><small>No acervo</small><b id="heroSpeciesCount">—</b> espécies</span><span><small>Compromisso</small>Fontes à vista, sem promessa de cura</span></div>
+          <a class="primary-button" href="#especies">Entrar no catálogo <span aria-hidden="true">↘</span></a>
+        </div>
       </div>
-      <figure class="hero-image">
-        <img src="https://images.unsplash.com/photo-1497250681960-ef046c08a56e?auto=format&fit=crop&w=1400&q=85" alt="Folhagem tropical iluminada pela luz natural">
-        <figcaption><span>Imagem de referência</span><span>Folhagem tropical</span></figcaption>
-      </figure>
+      <div class="species-switcher" aria-label="Atalhos de navegação"><span>Explore o acervo</span><a href="#especies"><b>01</b><span><strong>Espécies</strong><em>Consulta botânica</em></span></a><a href="#especies"><b>02</b><span><strong>Fontes</strong><em>Busca por tipo de saber</em></span></a><a href="#sobre"><b>03</b><span><strong>Contexto</strong><em>Como ler os registros</em></span></a></div>
     </section>
 
     <section class="content" id="especies">
       <div class="section-heading">
-        <div>
-          <p class="eyebrow">Caderno aberto · consulta por nome ou família</p>
-          <h2>Uma espécie por vez</h2>
-        </div>
-        <button class="outline-button" id="newPlantButton" type="button">+ Nova espécie</button>
+        <div><span class="eyebrow">Acervo de conhecimentos</span><h2>Uma espécie, diferentes formas de saber</h2><p>Pesquise nomes populares, taxonomia, referências científicas e relatos comunitários, preservando a origem de cada registro.</p></div>
+        <button class="outline-button" id="newPlantButton" type="button"><span aria-hidden="true">＋</span> Cadastrar espécie</button>
       </div>
       <div class="catalog-tools">
         <div class="search-controls">
-          <div class="search-wrap">
-            <label for="searchInput" class="sr-only">Buscar planta</label>
-            <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4 4"></path></svg>
-            <input id="searchInput" type="search" placeholder="Nome, artigo ou relato">
-            <button id="searchButton" type="button">Buscar</button>
-          </div>
+          <div class="search-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg><input id="catalogSearchInput" type="search" placeholder="Nome, artigo ou relato"><button id="catalogSearchButton" type="button">Buscar</button></div>
           <label class="sr-only" for="searchCategory">Filtrar por tipo de fonte</label>
-          <select id="searchCategory">
-            <option value="">Todas as fontes</option>
-            <option value="botanica">Taxonomia</option>
-            <option value="literatura">Literatura científica</option>
-            <option value="tradicional">Conhecimento tradicional</option>
-          </select>
+          <select id="searchCategory"><option value="">Todas as fontes</option><option value="botanica">Taxonomia</option><option value="literatura">Literatura científica</option><option value="tradicional">Conhecimento tradicional</option></select>
         </div>
-        <p class="catalog-note">Tente “Rubiaceae” ou “chá do caule”. A busca respeita o tipo de fonte escolhido.</p>
+        <p class="catalog-note">As fontes científicas e os relatos comunitários são identificados separadamente. Um registro cultural não é uma recomendação de saúde.</p>
       </div>
-      <div class="status-row">
-        <span id="resultCount">Carregando espécies...</span>
-        <span class="db-status" id="dbStatus"><span></span> Verificando banco</span>
-      </div>
+      <div class="status-row"><span id="resultCount">Carregando espécies...</span><span class="db-status" id="dbStatus"><span></span> Verificando acervo</span></div>
       <div class="plant-grid" id="plantGrid" aria-live="polite"></div>
     </section>
   </main>
 
-  <footer class="site-footer" id="sobre">
-    <p class="eyebrow">Como ler as fichas</p>
-    <p>Uma referência científica não vira relato comunitário; um relato não vira recomendação. Antes de aparecer, cada contribuição precisa de consentimento e revisão.</p>
-    <span class="footer-mark">Pé de Ita · latim não basta</span>
-  </footer>
+  <section class="about-section" id="sobre">
+    <div class="about-heading"><span class="eyebrow">Compromisso do acervo</span><h2>Conhecimento com origem, consentimento e contexto</h2></div>
+    <p>Referências científicas e conhecimentos tradicionais são apresentados como registros distintos. Relatos comunitários só podem ser publicados após consentimento e revisão; nenhum conteúdo constitui orientação médica.</p>
+  </section>
+  <footer class="site-footer"><a class="brand footer-brand" href="#catalogo"><span class="brand-mark" aria-hidden="true">✳</span><span><strong>Pé de Ita</strong><small>Catálogo botânico e conhecimento tradicional</small></span></a><p>Um acervo vivo para preservar, conectar e respeitar os saberes da floresta.</p><span>Feito com respeito à Amazônia</span></footer>
 
-  <dialog id="plantDialog">
-    <div class="dialog-shell">
-      <button class="dialog-close" data-close="plantDialog" type="button" aria-label="Fechar">×</button>
-      <div id="plantDetail"></div>
-    </div>
-  </dialog>
-
-  <dialog id="newPlantDialog">
-    <form class="dialog-shell form-shell" id="newPlantForm">
-      <button class="dialog-close" data-close="newPlantDialog" type="button" aria-label="Fechar">×</button>
-      <p class="eyebrow">Novo registro</p>
-      <h2>Cadastrar espécie</h2>
-      <label>Nome científico
-        <input name="scientificName" required placeholder="Ex.: Theobroma cacao">
-      </label>
-      <label>Nomes populares
-        <input name="commonNames" required placeholder="Cacau, cacauiro">
-      </label>
-      <label>Família
-        <input name="family" required placeholder="Malvaceae">
-      </label>
-      <p class="form-error" id="plantFormError"></p>
-      <button class="primary-button" type="submit">Cadastrar espécie</button>
-    </form>
-  </dialog>
-
-  <dialog id="contributionDialog">
-    <form class="dialog-shell form-shell" id="contributionForm">
-      <button class="dialog-close" data-close="contributionDialog" type="button" aria-label="Fechar">×</button>
-      <p class="eyebrow">Conhecimento tradicional</p>
-      <h2>Adicionar relato de uso</h2>
-      <input type="hidden" name="plantId">
-      <label>Título
-        <input name="title" required placeholder="Ex.: Chá das folhas">
-      </label>
-      <label>Comunidade ou fonte
-        <input name="community" required placeholder="Nome da comunidade">
-      </label>
-      <label>Relato
-        <textarea name="report" required rows="4" placeholder="Descreva o uso tradicional"></textarea>
-      </label>
-      <label>Modo de preparo
-        <textarea name="preparation" rows="3" placeholder="Descreva o preparo"></textarea>
-      </label>
-      <label class="check-label"><input name="consent" type="checkbox" value="true" required> Autorizo o registro deste relato para análise e possível publicação no catálogo.</label>
-      <label class="check-label"><input name="attributionPublic" type="checkbox" value="true"> Autorizo que a origem informada apareça publicamente.</label>
-      <div class="disclaimer">Informação para fins de registro cultural e informativo; não constitui orientação médica. Procure profissional de saúde qualificado.</div>
-      <p class="form-error" id="contributionFormError"></p>
-      <button class="primary-button" type="submit">Enviar para validação</button>
-    </form>
-  </dialog>
-
-  <dialog id="curationDialog">
-    <section class="dialog-shell">
-      <button class="dialog-close" data-close="curationDialog" type="button" aria-label="Fechar">×</button>
-      <p class="eyebrow">Acesso de curador</p>
-      <h2>Fila de relatos</h2>
-      <form class="form-shell" id="curatorAccessForm">
-        <label>Token de curadoria
-          <input name="token" type="password" autocomplete="current-password" required>
-        </label>
-        <button class="primary-button" type="submit">Abrir fila</button>
-      </form>
-      <p class="form-error" id="curationMessage" role="status"></p>
-      <div class="pending-list" id="pendingList" aria-live="polite"></div>
-    </section>
-  </dialog>
-
-  <script src="app.js"></script>
+  <dialog id="plantDialog"><div class="dialog-shell"><button class="dialog-close" data-close="plantDialog" type="button" aria-label="Fechar">×</button><div id="plantDetail"></div></div></dialog>
+  <dialog id="newPlantDialog"><form class="dialog-shell form-shell" id="newPlantForm"><button class="dialog-close" data-close="newPlantDialog" type="button" aria-label="Fechar">×</button><p class="eyebrow">Novo registro</p><h2>Cadastrar espécie</h2><label>Nome científico<input name="scientificName" required placeholder="Ex.: Theobroma cacao"></label><label>Nomes populares<input name="commonNames" required placeholder="Cacau, cacauiro"></label><label>Família<input name="family" required placeholder="Malvaceae"></label><p class="form-error" id="plantFormError"></p><button class="primary-button" type="submit">Criar registro da espécie</button></form></dialog>
+  <dialog id="contributionDialog"><form class="dialog-shell form-shell" id="contributionForm"><button class="dialog-close" data-close="contributionDialog" type="button" aria-label="Fechar">×</button><p class="eyebrow">Contribuição comunitária</p><h2>Compartilhe um saber</h2><input type="hidden" name="plantId"><label>Título<input name="title" required placeholder="Ex.: Preparo tradicional"></label><label>Comunidade ou fonte<input name="community" required placeholder="Nome da comunidade"></label><label>Relato<textarea name="report" required rows="4" placeholder="Conte esse saber com suas próprias palavras"></textarea></label><label>Modo de preparo<textarea name="preparation" rows="3" placeholder="Descreva o preparo, se aplicável"></textarea></label><label class="check-label"><input name="consent" type="checkbox" value="true" required> Autorizo o registro deste relato para análise e possível publicação no catálogo.</label><label class="check-label"><input name="attributionPublic" type="checkbox" value="true"> Autorizo que a origem informada apareça publicamente.</label><div class="disclaimer">Informação para fins de registro cultural e informativo; não constitui orientação médica. Procure profissional de saúde qualificado.</div><p class="form-error" id="contributionFormError"></p><button class="primary-button" type="submit">Enviar para validação</button></form></dialog>
+  <dialog id="curationDialog"><section class="dialog-shell"><button class="dialog-close" data-close="curationDialog" type="button" aria-label="Fechar">×</button><p class="eyebrow">Painel de curadoria</p><h2>Fila de relatos</h2><nav class="curation-tabs" aria-label="Seções da curadoria"><button class="curation-tab active" id="pendingTab" type="button" aria-selected="true">Pendentes</button><button class="curation-tab" id="historyTab" type="button" aria-selected="false">Histórico</button><button class="curation-tab" id="archivedTab" type="button" aria-selected="false">Arquivadas</button></nav><div id="curatorLogin"><p>Entre com a conta Google autorizada para administrar o acervo.</p><button class="primary-button" id="curatorLoginButton" type="button">Entrar com Google</button></div><div id="curatorSession" hidden><p id="curatorIdentity"></p><button class="outline-button" id="curatorLogoutButton" type="button">Sair</button></div><p class="form-error" id="curationMessage" role="status"></p><div class="pending-list" id="pendingList" aria-live="polite"></div><section class="pending-list review-history" id="reviewHistory" aria-live="polite" hidden></section><section class="pending-list archived-plants" id="archivedPlants" aria-live="polite" hidden></section></section></dialog>
+  <script type="module" src="app.js"></script>
 </body>
 </html>

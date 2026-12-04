@@ -2,6 +2,7 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
+    // O catálogo usa o backend com Firebase Admin. Acesso cliente direto permanece bloqueado.
     match /{document=**} {
       allow read, write: if false;
     }

@@ -114,7 +114,7 @@ Exemplo de relato:
 
 Firestore não tem full-text search nativo. A PoC tokeniza palavras normalizadas e consulta `array-contains` em `searchIndex`. Exige tokens completos; não oferece stemming, tolerância a erros, prefixo ou ranking sofisticado. Isso não equivale a full-text avançado. Para elevar esse requisito, integrar Firebase Extension de Algolia ou mecanismo dedicado, com credenciais e sincronização próprias.
 
-O Firestore cria índices simples automaticamente. A busca consulta arrays de tokens; a fila usa `collectionGroup("contributions").where("status", "==", "Pendente")`. A ficha limita cada subcoleção aos 50 registros mais recentes; `firestore.indexes.json` declara o índice composto `(publiclyVisible ASC, createdAt DESC)` para relatos. O Firebase CLI publica regras e índices juntos.
+O Firestore cria índices simples automaticamente para consultas em coleções. A busca consulta arrays de tokens; a fila usa `collectionGroup("contributions").where("status", "==", "Pendente")` e precisa do índice de campo `status` com escopo de grupo de coleções declarado em `firestore.indexes.json`. A ficha limita cada subcoleção aos 50 registros mais recentes; o mesmo arquivo declara o índice composto `(publiclyVisible ASC, createdAt DESC)` para relatos. O Firebase CLI publica regras e índices juntos.
 
 ## 5. Inicialização e operações
 

@@ -2,7 +2,7 @@ const path = require("path");
 require("dotenv").config({ path: process.env.DOTENV_CONFIG_PATH || path.join(__dirname, ".env") });
 const express = require("express");
 const fs = require("fs");
-const crypto = require("crypto");
+const { getAuth } = require("firebase-admin/auth");
 const {
   CATEGORIES,
   CATEGORY_FIELDS,
@@ -23,7 +23,7 @@ const app = express();
 app.use(express.json({ limit: "2mb" }));
 app.use(express.static(path.join(__dirname, "public")));
 
-const curatorToken = process.env.CURATOR_TOKEN || "";
+const curatorEmails = new Set((process.env.CURATOR_EMAILS || "").split(",").map((email) => email.trim().toLowerCase()).filter(Boolean));
 const projectId = process.env.FIREBASE_PROJECT_ID || process.env.GOOGLE_CLOUD_PROJECT || process.env.GCLOUD_PROJECT || "not-configured";
 const fallbackPath = path.join(__dirname, "data", "plants.json");
 
@@ -35,14 +35,23 @@ function readFallback() {
   plants = JSON.parse(fs.readFileSync(fallbackPath, "utf8"));
 }
 
-function requireCurator(req, res, next) {
-  const supplied = req.get("authorization")?.replace(/^Bearer\s+/i, "") || "";
-  const expectedBuffer = Buffer.from(curatorToken);
-  const suppliedBuffer = Buffer.from(supplied);
-  if (!curatorToken || suppliedBuffer.length !== expectedBuffer.length || !crypto.timingSafeEqual(suppliedBuffer, expectedBuffer)) {
-    return res.status(curatorToken ? 403 : 503).json({ error: curatorToken ? "Acesso reservado à curadoria." : "Curadoria não configurada no servidor." });
+async function requireCurator(req, res, next) {
+  if (!firebaseConnected || !curatorEmails.size) {
+    return res.status(503).json({ error: "Curadoria não configurada no servidor." });
   }
-  next();
+  const supplied = req.get("authorization")?.replace(/^Bearer\s+/i, "") || "";
+  if (!supplied) return res.status(401).json({ error: "Autenticação necessária." });
+  try {
+    const decoded = await getAuth().verifyIdToken(supplied);
+    const email = String(decoded.email || "").trim().toLowerCase();
+    if (!decoded.email_verified || !curatorEmails.has(email)) {
+      return res.status(403).json({ error: "Acesso reservado à curadoria." });
+    }
+    req.curatorEmail = email;
+    next();
+  } catch {
+    return res.status(401).json({ error: "Sessão inválida ou expirada. Entre novamente." });
+  }
 }
 
 function publicFallbackPlant(plant) {
@@ -138,7 +147,15 @@ async function connect() {
 }
 
 app.get("/api/status", (_req, res) => {
-  res.json({ firebaseConnected, database: firebaseConnected ? projectId : "arquivo local", curatorConfigured: Boolean(curatorToken) });
+  res.json({
+    firebaseConnected,
+    database: firebaseConnected ? projectId : "arquivo local",
+    curatorConfigured: firebaseConnected && curatorEmails.size > 0,
+    firebaseWebApiKey: process.env.FIREBASE_WEB_API_KEY || "",
+    firebaseAppId: process.env.FIREBASE_WEB_APP_ID || "",
+    firebaseAuthDomain: process.env.FIREBASE_AUTH_DOMAIN || `${projectId}.firebaseapp.com`,
+    curatorLoginProvider: process.env.CURATOR_LOGIN_PROVIDER || "google"
+  });
 });
 
 app.get("/api/plants", async (req, res) => {
@@ -390,10 +407,12 @@ app.get("/api/curation/contributions", requireCurator, async (_req, res) => {
       const pending = await db.collectionGroup("contributions").where("status", "==", "Pendente").limit(50).get();
       const entries = await Promise.all(pending.docs.map(async (doc) => {
         const contribution = doc.data();
-        const plantSnapshot = await db.collection("plants").doc(contribution.speciesId).get();
+        const plantRef = doc.ref.parent.parent;
+        if (!plantRef || plantRef.parent.id !== "plants") return null;
+        const plantSnapshot = await plantRef.get();
         if (!plantSnapshot.exists || plantSnapshot.data().archived === true) return null;
         return {
-          plantId: contribution.speciesId,
+          plantId: plantSnapshot.id,
           scientificName: plantSnapshot.data().scientificName,
           contribution: { _id: doc.id, ...contribution }
         };
@@ -410,11 +429,119 @@ app.get("/api/curation/contributions", requireCurator, async (_req, res) => {
   }
 });
 
+app.get("/api/curation/history", requireCurator, async (_req, res) => {
+  try {
+    if (firebaseConnected) {
+      const snapshot = await db.collection("auditLogs")
+        .where("action", "in", ["contribution.approved", "contribution.rejected"])
+        .orderBy("createdAt", "desc")
+        .limit(100)
+        .get();
+      const history = await Promise.all(snapshot.docs.map(async (doc) => {
+        const audit = doc.data();
+        const plantSnapshot = await db.collection("plants").doc(audit.speciesId).get();
+        const plantRef = db.collection("plants").doc(audit.speciesId);
+        const contributionSnapshot = audit.contributionId
+          ? await plantRef.collection("contributions").doc(audit.contributionId).get()
+          : null;
+        const contribution = contributionSnapshot?.exists ? contributionSnapshot.data() : {};
+        return {
+          id: doc.id,
+          speciesId: audit.speciesId,
+          scientificName: plantSnapshot.exists ? plantSnapshot.data().scientificName : "Espécie arquivada",
+          contributionId: audit.contributionId,
+          title: contribution.title || "Relato indisponível",
+          report: contribution.report || "",
+          action: audit.action,
+          status: audit.action === "contribution.approved" ? "Validado" : "Rejeitado",
+          actor: audit.actorEmail || audit.actor || "Curador",
+          reason: audit.reason || "",
+          createdAt: audit.createdAt?.toDate?.() || null
+        };
+      }));
+      return res.json(history);
+    }
+
+    const history = plants.flatMap((plant) => (plant.traditionalContributions || []).flatMap((contribution) =>
+      (contribution.reviewHistory || []).map((review, index) => ({
+        id: `${contribution._id}-${index}`,
+        speciesId: plant._id,
+        scientificName: plant.scientificName,
+        contributionId: contribution._id,
+        title: contribution.title,
+        report: contribution.report,
+        action: review.status === "Validado" ? "contribution.approved" : "contribution.rejected",
+        status: review.status,
+        actor: review.actorEmail || review.actor || "Curador",
+        reason: review.reason || "",
+        createdAt: review.createdAt || contribution.reviewedAt || null
+      }))
+    )).sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0)).slice(0, 100);
+    res.json(history);
+  } catch (error) {
+    console.error("Falha ao consultar histórico de curadoria:", error.code || error.name);
+    res.status(500).json({ error: "Falha ao consultar o histórico." });
+  }
+});
+
+app.get("/api/curation/archived-plants", requireCurator, async (_req, res) => {
+  try {
+    if (!firebaseConnected) return res.json([]);
+    const snapshot = await db.collection("plants").where("archived", "==", true).limit(100).get();
+    const archivedPlants = snapshot.docs.map((doc) => ({ _id: doc.id, ...doc.data() }));
+    archivedPlants.sort((left, right) => String(left.scientificName || "").localeCompare(String(right.scientificName || ""), "pt-BR"));
+    res.json(archivedPlants);
+  } catch (error) {
+    console.error("Falha ao consultar plantas arquivadas:", error.code || error.name);
+    res.status(500).json({ error: "Falha ao consultar plantas arquivadas." });
+  }
+});
+
+app.patch("/api/plants/:id/restore", requireCurator, async (req, res) => {
+  try {
+    if (!firebaseConnected) return res.status(503).json({ error: "A restauração exige conexão com o Firestore." });
+    const snapshot = await findPlantSnapshot(db, req.params.id);
+    if (!snapshot) return res.status(404).json({ error: "Espécie não encontrada." });
+    if (snapshot.data().archived !== true) return res.status(409).json({ error: "Esta espécie não está arquivada." });
+
+    const plantRef = snapshot.ref;
+    const plant = { id: snapshot.id, ...snapshot.data() };
+    const [publicationSnapshot, contributionSnapshot] = await Promise.all([
+      plantRef.collection("publications").get(),
+      plantRef.collection("contributions").where("publiclyVisible", "==", true).get()
+    ]);
+    const publications = publicationSnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+    const contributions = contributionSnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+    const searchIndex = makeSearchIndexData(plant, publications, contributions);
+    const canonicalRef = db.collection("canonicalNames").doc(canonicalNameId(plant.scientificNameNormalized || plant.scientificName));
+    const searchRef = db.collection("searchIndex").doc(snapshot.id);
+    const auditRef = db.collection("auditLogs").doc();
+
+    await db.runTransaction(async (transaction) => {
+      const [currentPlant, canonicalName] = await Promise.all([transaction.get(plantRef), transaction.get(canonicalRef)]);
+      if (!currentPlant.exists) throw Object.assign(new Error("Espécie não encontrada."), { statusCode: 404 });
+      if (currentPlant.data().archived !== true) throw Object.assign(new Error("Esta espécie não está arquivada."), { statusCode: 409 });
+      if (canonicalName.exists && canonicalName.data().speciesId !== snapshot.id) {
+        throw Object.assign(new Error("O nome científico já está associado a outro registro."), { statusCode: 409 });
+      }
+      transaction.update(plantRef, { archived: false, archivedAt: FieldValue.delete(), updatedAt: FieldValue.serverTimestamp() });
+      transaction.set(canonicalRef, { normalizedName: plant.scientificNameNormalized || normalizeText(plant.scientificName), speciesId: snapshot.id });
+      transaction.set(searchRef, searchIndex);
+      transaction.create(auditRef, { action: "species.restored", actor: "curator", actorEmail: req.curatorEmail || "", speciesId: snapshot.id, createdAt: FieldValue.serverTimestamp() });
+    });
+    res.json({ _id: snapshot.id, restored: true });
+  } catch (error) {
+    if (error.statusCode) return res.status(error.statusCode).json({ error: error.message });
+    console.error("Falha ao restaurar espécie:", error.code || error.name);
+    res.status(500).json({ error: "Falha ao restaurar espécie." });
+  }
+});
+
 app.patch("/api/plants/:id/contributions/:contributionId", requireCurator, async (req, res) => {
   const { status, reason = "" } = req.body;
   if (!["Validado", "Rejeitado"].includes(status)) return res.status(400).json({ error: "Decisão de curadoria inválida." });
   if (status === "Rejeitado" && !String(reason).trim()) return res.status(400).json({ error: "Informe o motivo da rejeição." });
-  const review = { actor: "curator", status, reason: String(reason).trim() };
+  const review = { actor: "curator", actorEmail: req.curatorEmail || "", status, reason: String(reason).trim() };
   try {
     if (firebaseConnected) {
       const plantSnapshot = await findPlantSnapshot(db, req.params.id);
@@ -455,7 +582,7 @@ app.patch("/api/plants/:id/contributions/:contributionId", requireCurator, async
         });
         if (status === "Validado") transaction.update(plantSnapshot.ref, { publicContributionCount: FieldValue.increment(1), updatedAt: FieldValue.serverTimestamp() });
         transaction.set(indexRef, { speciesId: plantSnapshot.id, traditionalTerms, allTerms, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
-        transaction.create(auditRef, { action: `contribution.${status === "Validado" ? "approved" : "rejected"}`, actor: "curator", speciesId: plantSnapshot.id, contributionId: contributionRef.id, reason: review.reason, createdAt: FieldValue.serverTimestamp() });
+        transaction.create(auditRef, { action: `contribution.${status === "Validado" ? "approved" : "rejected"}`, actor: "curator", actorEmail: req.curatorEmail || "", speciesId: plantSnapshot.id, contributionId: contributionRef.id, reason: review.reason, createdAt: FieldValue.serverTimestamp() });
       });
       return res.json({ status, visibility });
     }

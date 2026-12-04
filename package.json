@@ -2,17 +2,23 @@
   "name": "pe-de-ita",
   "version": "1.0.0",
   "private": true,
-  "description": "Catálogo botânico e conhecimento tradicional",
+  "description": "Cat\u00e1logo bot\u00e2nico e conhecimento tradicional",
   "scripts": {
     "start": "node server-firebase.js",
     "seed": "node scripts/seed-firebase.js",
     "db:init": "node scripts/seed-firebase.js",
     "curator:setup": "node scripts/setup-curator.js",
-    "test": "node --test"
+    "test": "node --test",
+    "dev:emulator": "node server-firebase.js",
+    "seed:emulator": "node scripts/seed-firebase.js",
+    "emulator:start": "npx --yes firebase-tools@14 emulators:start --only firestore"
   },
   "dependencies": {
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
     "firebase-admin": "^14.5.1"
+  },
+  "devDependencies": {
+    "firebase-tools": "^14.27.0"
   }
 }
