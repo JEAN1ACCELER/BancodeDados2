@@ -1,0 +1,74 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Pé de Ita — Emulador (Firestore + App)",
+      "type": "node",
+      "request": "launch",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev:emulator"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "env": {
+        "FIRESTORE_EMULATOR_HOST": "127.0.0.1:8085",
+        "FIREBASE_PROJECT_ID": "demo-pedeita",
+        "PORT": "3002",
+        "CURATOR_EMAILS": "${env:CURATOR_EMAILS}"
+      },
+      "skipFiles": [
+        "<node_internals>/**"
+      ]
+    },
+    {
+      "name": "Pé de Ita — Servidor (Produção)",
+      "type": "node",
+      "request": "launch",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "start"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "envFile": "${workspaceFolder}/.env",
+      "skipFiles": [
+        "<node_internals>/**"
+      ]
+    },
+    {
+      "name": "Firebase: Iniciar Emuladores",
+      "type": "node",
+      "request": "launch",
+      "runtimeExecutable": "npx.cmd",
+      "runtimeArgs": [
+        "--yes",
+        "firebase-tools@14",
+        "emulators:start",
+        "--only=firestore"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Seed: Popular Emulador",
+      "type": "node",
+      "request": "launch",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "seed:emulator"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "env": {
+        "FIRESTORE_EMULATOR_HOST": "127.0.0.1:8085",
+        "FIREBASE_PROJECT_ID": "demo-pedeita"
+      },
+      "skipFiles": [
+        "<node_internals>/**"
+      ]
+    }
+  ]
+}

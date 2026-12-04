@@ -13,10 +13,12 @@ Abra http://localhost:3000. Sem credenciais Firebase, a aplicação usa `data/pl
 
 ## Configurar Firebase
 
-1. Crie um projeto Firebase e habilite o Cloud Firestore.
-2. Em **Configurações do projeto → Contas de serviço**, gere uma chave JSON para desenvolvimento. Guarde-a fora do repositório; não a envie ao frontend nem a versione.
-3. Copie `.env.example` para `.env`, ajuste `FIREBASE_PROJECT_ID`, `GOOGLE_APPLICATION_CREDENTIALS` e crie um `CURATOR_TOKEN` longo.
-4. Inicialize a base e rode o servidor:
+1. No projeto Firebase, habilite o Cloud Firestore e, em **Authentication → Método de login**, habilite o provedor Google.
+2. Em **Configurações do projeto → Geral → Seus apps**, obtenha os dados do app Web (`apiKey`, `appId` e `authDomain`). A API key é pública; a chave de serviço Admin não é.
+3. Em **Authentication → Usuários**, cadastre a conta Google do curador e confirme o e-mail.
+4. Em **Configurações do projeto → Contas de serviço**, gere uma chave JSON para desenvolvimento. Guarde-a fora do repositório; não a envie ao frontend nem a versione.
+5. Copie `.env.example` para `.env`. Configure `FIREBASE_PROJECT_ID`, `GOOGLE_APPLICATION_CREDENTIALS`, `FIREBASE_WEB_API_KEY`, `FIREBASE_WEB_APP_ID`, `FIREBASE_AUTH_DOMAIN` e `CURATOR_EMAILS` com e-mails autorizados separados por vírgula.
+6. Inicialize a base e rode o servidor:
 
 ```powershell
 npm.cmd run db:init
@@ -55,3 +57,19 @@ Cloud Firestore não possui full-text search nativo. A PoC usa tokens completos 
 ## Critério de conexão
 
 O indicador deve mostrar “Cloud Firestore conectado”; `GET /api/status` precisa retornar `firebaseConnected: true`. Antes disso, a interface está em fallback local. O repositório não contém credenciais de projeto: a conexão real depende da chave/ADC e do `FIREBASE_PROJECT_ID` configurados na máquina.
+
+
+
+## Emulador Firebase (desenvolvimento local)
+
+Use o Firestore Emulator para testar sem alterar o projeto de produção. O servidor conecta ao emulador quando `FIRESTORE_EMULATOR_HOST` está definido; a porta local é `8085`.
+
+### VS Code
+
+1. No terminal integrado, execute `npx --yes firebase-tools@14 emulators:start --only firestore`.
+2. Em outro terminal, pressione F5 e selecione **Pé de Ita — Emulador (Firestore + App)**. A interface fica em `http://localhost:3002`.
+3. Para dados de exemplo, use a configuração **Seed: Popular Emulador** com o emulador em execução.
+
+Alternativamente, inicie o servidor com `npm run dev:emulator`; ele usa `.env` e não precisa de credenciais Admin no modo emulador. Para produção, mantenha a inicialização separada: `npm start`. Não execute `npm run seed` sem definir `FIRESTORE_EMULATOR_HOST` se não quiser gravar no projeto remoto.
+
+A UI web do emulador não está ativada nesta configuração. Os testes unitários rodam com `npm test`. A chave `pedeita-service-account.json` é credencial privada; nunca a compartilhe nem a inclua no Git.
