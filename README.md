@@ -56,7 +56,7 @@ Cloud Firestore não possui full-text search nativo. A PoC usa tokens completos 
 
 ## Critério de conexão
 
-O indicador deve mostrar “Cloud Firestore conectado”; `GET /api/status` precisa retornar `firebaseConnected: true`. Antes disso, a interface está em fallback local. O repositório não contém credenciais de projeto: a conexão real depende da chave/ADC e do `FIREBASE_PROJECT_ID` configurados na máquina.
+O indicador deve mostrar “Cloud Firestore conectado”; `GET /api/status` precisa retornar `firebaseConnected: true`. Antes disso, a interface está em fallback local. O repositório não contém credenciais de projeto: a conexão real depende da chave/ADC e do `FIREBASE_PROJECT_ID` configurados na máquina. Detalhes de segredos, exclusões do Git e o que fazer em caso de vazamento estão em [docs/SECURITY.md](docs/SECURITY.md).
 
 
 
