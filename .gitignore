@@ -10,3 +10,12 @@ firebase-service-account*.json
 firestore-debug.log
 ui-debug.log
 *service-account*.json
+
+# IDE personal settings (not security, but local-only)
+.vscode/settings.json
+
+# Security / local artifacts
+*.pem
+*.key
+.env.local
+.env.*.local

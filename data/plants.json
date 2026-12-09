@@ -30,6 +30,33 @@
         "community": "Comunidade Krahô",
         "preparation": "Sementes maceradas em óleo vegetal.",
         "status": "Validado"
+      },
+      {
+        "title": "r",
+        "report": "r",
+        "community": "r",
+        "preparation": "r",
+        "sourceCategory": "conhecimento_tradicional",
+        "status": "Validado",
+        "visibility": "publica",
+        "publiclyVisible": true,
+        "consent": {
+          "status": "registrado",
+          "scope": "catalogo_publico",
+          "recordedAt": "2026-12-04T05:44:09.621Z"
+        },
+        "attributionPublic": false,
+        "reviewHistory": [
+          {
+            "actor": "curator",
+            "status": "Validado",
+            "reason": "",
+            "createdAt": "2026-12-04T06:20:31.403Z"
+          }
+        ],
+        "_id": "c9b4c0a1-bbea-4f64-af43-9f94f22741ad",
+        "createdAt": "2026-12-04T05:44:09.629Z",
+        "reviewedAt": "2026-12-04T06:20:31.403Z"
       }
     ]
   },
@@ -63,7 +90,18 @@
         "report": "Relato tradicional de uso em infusões.",
         "community": "Comunidade amazônica",
         "preparation": "Infusão das cascas.",
-        "status": "Pendente"
+        "status": "Rejeitado",
+        "visibility": "restrita",
+        "publiclyVisible": false,
+        "reviewedAt": "2026-12-04T06:21:52.284Z",
+        "reviewHistory": [
+          {
+            "actor": "curator",
+            "status": "Rejeitado",
+            "reason": "aa",
+            "createdAt": "2026-12-04T06:21:52.284Z"
+          }
+        ]
       }
     ]
   },
